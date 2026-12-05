@@ -1,0 +1,44 @@
+
+name: Build Husseini Camp APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'HusseiniCamp-Android-Project.zip'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project
+        run: |
+          unzip HusseiniCamp-Android-Project.zip -d project
+          find project -name gradlew -type f
+
+      - name: Build APK
+        run: |
+          cd project
+          chmod +x $(find . -name gradlew -type f | head -1)
+          cd $(dirname $(find . -name gradlew -type f | head -1))
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Husseini-Camp-APK
+          path: project/**/build/outputs/apk/debug/*.apk
